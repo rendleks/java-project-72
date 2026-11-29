@@ -16,16 +16,12 @@ public class UrlCheck {
             int statusCode,
             String title,
             String h1,
-            String description,
-            Long urlId,
-            LocalDateTime createdAt
+            String description
     ) {
         this.statusCode = statusCode;
         this.title = title;
         this.h1 = h1;
         this.description = description;
-        this.urlId = urlId;
-        this.createdAt = createdAt;
     }
 
     public void setId(Long id) {

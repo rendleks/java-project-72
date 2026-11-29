@@ -1,6 +1,7 @@
 package hexlet.code;
 
 import gg.jte.resolve.DirectoryCodeResolver;
+import hexlet.code.controller.UrlCheckController;
 import hexlet.code.controller.UrlsController;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
@@ -120,6 +121,8 @@ public class App {
                             config.routes.post("/urls", UrlsController::create);
                             config.routes.get("/urls", UrlsController::index);
                             config.routes.get("/urls/{id}", UrlsController::show);
+
+                            config.routes.post("urls/{id}/checks", UrlCheckController::create);
                         }
                 );
     }
