@@ -20,6 +20,7 @@ repositories {
 dependencies {
     implementation(platform("com.konghq:unirest-java-bom:4.5.1"))
     implementation("com.konghq:unirest-java-core")
+    implementation("org.jsoup:jsoup:1.24.1")
     implementation(libs.h2)
     implementation(libs.slf4j.api)
     implementation(libs.slf4j.simple)
