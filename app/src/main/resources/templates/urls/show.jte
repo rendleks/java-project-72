@@ -33,12 +33,9 @@
             Проверки
         </h2>
 
-        <button
-                type="button"
-                class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-normal px-4 py-2 rounded transition-colors mb-5"
-        >
-            Запустить проверку
-        </button>
+        <form method="post" action="/urls/${page.getUrl().getId()}/checks">
+            <input type="submit" value="Запустить проверку" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-normal px-4 py-2 rounded transition-colors mb-5">
+        </form>
 
         <div class="overflow-x-auto">
             <table class="w-full border-collapse border border-gray-200 text-left text-sm text-gray-800">
