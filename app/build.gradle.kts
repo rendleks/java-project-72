@@ -18,6 +18,8 @@ repositories {
 }
 
 dependencies {
+    implementation(platform("com.konghq:unirest-java-bom:4.5.1"))
+    implementation("com.konghq:unirest-java-core")
     implementation(libs.h2)
     implementation(libs.slf4j.api)
     implementation(libs.slf4j.simple)
