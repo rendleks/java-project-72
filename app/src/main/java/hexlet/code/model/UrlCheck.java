@@ -16,7 +16,7 @@ public class UrlCheck {
             int statusCode,
             String title,
             String h1,
-            String descriptiond
+            String description
     ) {
         this.statusCode = statusCode;
         this.title = title;

@@ -12,14 +12,14 @@ import java.util.Optional;
 
 public class UrlCheckRepository extends BaseRepository {
     public static void save(UrlCheck url) throws SQLException {
-        var sql = "INSER INTO url_checks (" +
-                "status_code," +
-                "title," +
-                "h1," +
-                "description," +
-                "url_id," +
-                "created_at" +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        var sql = "INSERT INTO url_checks ("+
+                "status_code, " +
+                "title, " +
+                "h1, " +
+                "description, " +
+                "url_id, " +
+                "created_at)" +
+                " VALUES (?, ?, ?, ?, ?, ?)";
         try (var conn = dataSource.getConnection();
              var preparedStatement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             var createdAt = LocalDateTime.now();
