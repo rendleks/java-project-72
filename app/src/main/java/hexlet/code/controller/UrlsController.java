@@ -1,5 +1,6 @@
 package hexlet.code.controller;
 
+import hexlet.code.repository.UrlCheckRepository;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 
@@ -70,6 +71,10 @@ public class UrlsController {
                         () -> new NotFoundResponse(
                                 "Entity with id = " + id + " not found"));
         var page = new UrlPage(url);
+        var checks = UrlCheckRepository.findAll(id);
+        if (checks.isPresent()) {
+            page.setChecks(checks.get());
+        }
         String flash = ctx.consumeSessionAttribute("flash");
         page.setFlash(flash);
         ctx.render("urls/show.jte", Map.of("page", page));

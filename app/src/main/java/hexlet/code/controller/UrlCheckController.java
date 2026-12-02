@@ -13,7 +13,6 @@ import hexlet.code.repository.UrlRepository;
 import org.jsoup.Jsoup;
 
 import java.sql.SQLException;
-import java.util.Map;
 
 
 public class UrlCheckController {

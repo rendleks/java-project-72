@@ -62,17 +62,16 @@
                 </tr>
                 </thead>
                 <tbody>
-                <!-- Пример строки с данными (можете раскомментировать для проверки) -->
-                <!--
-                <tr>
-                  <td class="border border-gray-200 px-3 py-2.5">1</td>
-                  <td class="border border-gray-200 px-3 py-2.5">200</td>
-                  <td class="border border-gray-200 px-3 py-2.5">Главная страница</td>
-                  <td class="border border-gray-200 px-3 py-2.5">Сайт компании</td>
-                  <td class="border border-gray-200 px-3 py-2.5">Описание сайта</td>
-                  <td class="border border-gray-200 px-3 py-2.5">14.11.2026</td>
+                @for(var check: page.getChecks())
+                    <tr>
+                      <td class="border border-gray-200 px-3 py-2.5">${check.getId()}</td>
+                      <td class="border border-gray-200 px-3 py-2.5">${check.getStatusCode()}</td>
+                      <td class="border border-gray-200 px-3 py-2.5">${check.getH1()}</td>
+                      <td class="border border-gray-200 px-3 py-2.5">${check.getTitle()}</td>
+                      <td class="border border-gray-200 px-3 py-2.5">${check.getDescription()}</td>
+                      <td class="border border-gray-200 px-3 py-2.5">${check.getCreatedAt()}</td>
                 </tr>
-                -->
+                @endfor
                 </tbody>
             </table>
         </div>
