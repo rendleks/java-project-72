@@ -72,6 +72,7 @@ public class UrlsController {
                                 "Entity with id = " + id + " not found"));
         var page = new UrlPage(url);
         var checks = UrlCheckRepository.findAll(id);
+
         if (checks.isPresent()) {
             page.setChecks(checks.get());
         }

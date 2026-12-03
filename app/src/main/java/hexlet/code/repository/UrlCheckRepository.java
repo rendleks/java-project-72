@@ -34,7 +34,14 @@ public class UrlCheckRepository extends BaseRepository {
             preparedStatement.setString(4, description);
             preparedStatement.setLong(5, url_id);
             preparedStatement.setTimestamp(6, Timestamp.valueOf(createdAt));
-
+            preparedStatement.executeUpdate();
+            var generatedKeys = preparedStatement.getGeneratedKeys();
+            if (generatedKeys.next()) {
+                url.setId(generatedKeys.getLong(1));
+                url.setCreatedAt(createdAt);
+            } else {
+                throw new SQLException("DB have not returned an id after saving an entity");
+            }
         }
     }
 
