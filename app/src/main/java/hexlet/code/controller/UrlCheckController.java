@@ -51,13 +51,11 @@ public class UrlCheckController {
             UrlCheck check = new UrlCheck(status, title, h1, description);
             check.setUrlId(url.getId());
             UrlCheckRepository.save(check);
-
+            ctx.sessionAttribute("flash", "Страница успешно проверена");
             ctx.redirect("/urls/" + id);
         } catch (Exception error) {
-            System.out.println("Ошибка при запуске проверки ...");
-            var page = new BasePage();
-            page.setFlash("Oшибка проверьте адрес сайта. Error: " + error.getMessage());
-            ctx.render("urls/show.jte", Map.of("page", page));
+            ctx.sessionAttribute("flash", "Произошла ошибка при проверке");
+            ctx.redirect("/urls/" + id);
         }
     }
 
