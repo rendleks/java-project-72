@@ -1,3 +1,4 @@
+@import hexlet.code.dto.UrlPage
 @import hexlet.code.dto.UrlsPage
 @param UrlsPage page
 
@@ -23,8 +24,8 @@
                         @for(var url: page.getUrls())
                             <td class="px-4 py-2 text-left">${url.getId()}</td>
                             <td class="px-4 py-2 text-left"><a href="/urls/${url.getId()}">${url.getName()}</a></td>
-                            <td class="px-4 py-2 text-left">${url.getCreatedAt()}</td>
-                            <td class="px-4 py-2 text-left">${url.getCreatedAt()}</td>
+                            <td class="px-4 py-2 text-left"></td>
+                            <td class="px-4 py-2 text-left"></td>
                         </tr>
                         @endfor
                     </tbody>

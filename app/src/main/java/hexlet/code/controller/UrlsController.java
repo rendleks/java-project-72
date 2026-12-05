@@ -51,10 +51,8 @@ public class UrlsController {
 
             var urlSave = new Url(urlName);
             UrlRepository.save(urlSave);
-
-            var page = new UrlPage(urlSave);
-            page.setFlash("Страница успешно добавлена");
-            ctx.render("urls/show.jte", Map.of("page", page));
+            ctx.sessionAttribute("flash", "Страница успешно добавлена");
+            ctx.redirect("/urls");
         } catch (Exception e) {
             var page = new BasePage();
             page.setFlash("Некорректный URL");
@@ -80,6 +78,4 @@ public class UrlsController {
         page.setFlash(flash);
         ctx.render("urls/show.jte", Map.of("page", page));
     }
-
-
 }

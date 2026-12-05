@@ -13,6 +13,7 @@ import hexlet.code.repository.UrlRepository;
 import org.jsoup.Jsoup;
 
 import java.net.ConnectException;
+import java.net.StandardSocketOptions;
 import java.sql.SQLException;
 import java.util.Map;
 
@@ -52,14 +53,12 @@ public class UrlCheckController {
             UrlCheckRepository.save(check);
 
             ctx.redirect("/urls/" + id);
-        } catch (ConnectException error) {
+        } catch (Exception error) {
+            System.out.println("Ошибка при запуске проверки ...");
             var page = new BasePage();
-            page.setFlash("Oшибка проверь адрес сайта. Error: " + error.getMessage());
-            ctx.redirect("/urls/" + id);
+            page.setFlash("Oшибка проверьте адрес сайта. Error: " + error.getMessage());
+            ctx.render("urls/show.jte", Map.of("page", page));
         }
-
-
-
     }
 
 }
