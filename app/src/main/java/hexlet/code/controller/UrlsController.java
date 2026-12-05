@@ -52,7 +52,7 @@ public class UrlsController {
             var urlSave = new Url(urlName);
             UrlRepository.save(urlSave);
             ctx.sessionAttribute("flash", "Страница успешно добавлена");
-            ctx.redirect("/urls");
+            ctx.redirect("/urls/" + urlSave.getId());
         } catch (Exception e) {
             var page = new BasePage();
             page.setFlash("Некорректный URL");
