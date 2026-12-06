@@ -27,6 +27,12 @@ public class UrlsController {
 
     public static void index(Context ctx) throws SQLException {
         var urls = UrlRepository.getEntities();
+        var ulrsChecks = UrlCheckRepository.getEntities();
+//
+//        Map<String, String> allCheck = urls.stream()
+//                .map(url -> url.getId())
+//                .map(u -> ulrsChecks.get(u))
+//                .
         var page = new UrlsPage(urls);
         String flash = ctx.consumeSessionAttribute("flash");
         page.setFlash(flash);

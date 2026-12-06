@@ -1,14 +1,13 @@
 package hexlet.code.repository;
 
+import hexlet.code.model.Url;
 import hexlet.code.model.UrlCheck;
 
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class UrlCheckRepository extends BaseRepository {
     public static void save(UrlCheck url) throws SQLException {
@@ -69,5 +68,30 @@ public class UrlCheckRepository extends BaseRepository {
             return Optional.of(result);
         }
 
+    }
+
+    public static Map<Long, UrlCheck> getEntities() throws SQLException {
+        var sql = "SELECT * FROM urls";
+        try (var conn = dataSource.getConnection();
+             var stmt = conn.prepareStatement(sql)) {
+            var resultSet = stmt.executeQuery();
+            var result = new HashMap<Long, UrlCheck>();
+            while (resultSet.next()) {
+                var id = resultSet.getLong("id");
+                var urlId = resultSet.getLong("urlId");
+                var status = resultSet.getInt("statusCode");
+                var title = resultSet.getString("title");
+                var h1 = resultSet.getString("h1");
+                var description = resultSet.getString("description");
+                var createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
+
+                var url = new UrlCheck(status, title, h1, description);
+                url.setCreatedAt(createdAt);
+                url.setId(id);
+                url.setUrlId(urlId);
+                result.put(id, url);
+            }
+            return result;
+        }
     }
  }
