@@ -1,7 +1,5 @@
 package hexlet.code.controller;
 
-import hexlet.code.dto.BasePage;
-import hexlet.code.dto.UrlPage;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
 import io.javalin.http.Context;
@@ -12,10 +10,7 @@ import kong.unirest.core.Unirest;
 import hexlet.code.repository.UrlRepository;
 import org.jsoup.Jsoup;
 
-import java.net.ConnectException;
-import java.net.StandardSocketOptions;
 import java.sql.SQLException;
-import java.util.Map;
 
 
 public class UrlCheckController {
@@ -42,11 +37,6 @@ public class UrlCheckController {
                     description = meta.attr("content");
                 }
             }
-
-            System.out.println("Нажата кнопка Запустить проверку ... " + urlName);
-            System.out.println("h1: " + h1);
-            System.out.println("status: " + status);
-            System.out.println("title: " + title);
 
             UrlCheck check = new UrlCheck(status, title, h1, description);
             check.setUrlId(url.getId());
