@@ -2,6 +2,8 @@ package hexlet.code;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import hexlet.code.model.UrlCheck;
+import hexlet.code.repository.UrlCheckRepository;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import io.javalin.testtools.TestConfig;
@@ -111,7 +113,6 @@ class AppTest {
         );
     }
 
-
     @Test
     void testUrlPage() {
         JavalinTest.test(
@@ -124,7 +125,6 @@ class AppTest {
         );
     }
 
-
     @Test
     void testUrlNotFound() {
         JavalinTest.test(
@@ -136,11 +136,30 @@ class AppTest {
         );
     }
 
-
     @Test
     void testGetPort() {
         var testApp = new App();
         assertThat(testApp.getPort()).isEqualTo(7070);
+    }
+
+    @Test
+    void testUrlCheckPage() {
+        JavalinTest.test(
+                app,
+                (server, client) -> {
+                    var check = new UrlCheck(
+                            200,
+                            "Хекслет — онлайн-школа программирования и IT-курсы",
+                            "Онлайн-школа программирования.",
+                            "Стажировка и помощь в трудоустройстве."
+                    );
+                    check.setUrlId(1L);
+                    UrlCheckRepository.save(check);
+                    var response = client.get("/urls/1");
+                    assertThat(response.code()).isEqualTo(200);
+                    assertThat(response.body().string()).contains("Стажировка и помощь в трудоустройстве.");
+                }
+        );
     }
 
 }
