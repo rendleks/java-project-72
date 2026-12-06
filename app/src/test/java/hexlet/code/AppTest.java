@@ -90,7 +90,7 @@ class AppTest {
         JavalinTest.test(
                 app,
                 (server, client) -> {
-                    var requestBody = "url=https://ya.ru";
+                    var requestBody = "url=https://ru.hexlet.io";
                     var response = client.post("/urls", requestBody);
                     assertThat(response.code()).isEqualTo(200);
                     assertThat(response.body().string()).contains("Страница уже существует");
@@ -119,7 +119,7 @@ class AppTest {
                 (server, client) -> {
                     var response = client.get("/urls/1");
                     assertThat(response.code()).isEqualTo(200);
-                    assertThat(response.body().string()).contains("https://ya.ru");
+                    assertThat(response.body().string()).contains("https://ru.hexlet.io");
                 }
         );
     }

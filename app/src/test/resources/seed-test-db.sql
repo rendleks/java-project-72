@@ -5,10 +5,10 @@ VALUES
 ('http://wrong.test', '2026-11-21 22:30:00');
 
 INSERT INTO url_checks
-(status_code, title, h1, description, created_at)
+(url_id, status_code, title, h1, description, created_at)
 VALUES
 (
-    1
+    1,
     200,
     'Хекслет — онлайн-школа программирования и IT-курсы',
     'Онлайн-школа программирования Хекслет',
