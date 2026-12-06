@@ -1,4 +1,3 @@
-@import hexlet.code.dto.UrlPage
 @import hexlet.code.dto.UrlsPage
 @param UrlsPage page
 
