@@ -32,10 +32,6 @@ public class UrlCheck {
         return id;
     }
 
-    public void setStatusCode(int statusCode) {
-        this.statusCode = statusCode;
-    }
-
     public int getStatusCode() {
         return statusCode;
     }
@@ -53,24 +49,12 @@ public class UrlCheck {
         return title;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
     public String getH1() {
         return h1;
     }
 
-    public void setH1(String h1) {
-        this.h1 = h1;
-    }
-
     public String getDescription() {
         return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public String getCreatedAt() {
