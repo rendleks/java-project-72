@@ -181,15 +181,25 @@ class AppTest {
 
     @Test
     void testUrlCheck() {
-
         var baseUrl = mockServer.url("/").toString();
-
         JavalinTest.test(app, (server, client) -> {
             client.post("/", "url=" + baseUrl);
             client.post("/urls/1/checks");
             var pageResponse = client.get("/urls/1");
             assertThat(pageResponse.code()).isEqualTo(200);
             assertThat(pageResponse.body().string()).contains("Хекслет — онлайн-школа программирования и IT-курсы");
+        });
+    }
+
+    @Test
+    void testUrlCheckError() {
+        var baseUrl = mockServer.url("/").toString();
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/", "url=" + baseUrl);
+            client.post("/urls/2/checks");
+            var pageResponse = client.get("/urls/2");
+            assertThat(pageResponse.code()).isEqualTo(200);
+            assertThat(pageResponse.body().string()).contains("Произошла ошибка при проверке");
         });
     }
 
