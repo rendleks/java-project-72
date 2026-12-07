@@ -89,7 +89,7 @@ public class UrlCheckRepository extends BaseRepository {
                 url.setCreatedAt(createdAt);
                 url.setId(id);
                 url.setUrlId(urlId);
-                result.put(id, url);
+                result.put(urlId, url);
             }
             return result;
         }

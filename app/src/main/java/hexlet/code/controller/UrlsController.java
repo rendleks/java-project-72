@@ -11,6 +11,7 @@ import hexlet.code.model.Url;
 import hexlet.code.repository.UrlRepository;
 
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.Map;
 
 import java.net.URI;
@@ -28,11 +29,17 @@ public class UrlsController {
     public static void index(Context ctx) throws SQLException {
         var urls = UrlRepository.getEntities();
         var ulrsChecks = UrlCheckRepository.getEntities();
-//
-//        Map<String, String> allCheck = urls.stream()
-//                .map(url -> url.getId())
-//                .map(u -> ulrsChecks.get(u))
-//                .
+
+        var result = new HashMap<Long, Map<String, String>>();
+
+        for (var url: urls) {
+            var current = ulrsChecks.get(url);
+            var date = current.getCreatedAt();
+            var status = current.getStatusCode();
+        }
+
+
+
         var page = new UrlsPage(urls);
         String flash = ctx.consumeSessionAttribute("flash");
         page.setFlash(flash);
