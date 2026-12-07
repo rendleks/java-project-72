@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.unirest.java)
 
     testImplementation(platform(libs.junit.bom))
+    testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
     testImplementation(libs.assertj.core)
     testImplementation(libs.javalin.testtools)
     testImplementation(libs.junit.jupiter)

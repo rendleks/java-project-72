@@ -19,6 +19,10 @@ import java.util.stream.Collectors;
 
 
 import hexlet.code.repository.BaseRepository;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
+import okhttp3.HttpUrl;
 import org.junit.jupiter.api.*;
 
 class AppTest {
@@ -30,6 +34,7 @@ class AppTest {
                     HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build());
 
     private static Javalin app;
+    private static MockWebServer mockServer;
 
     @BeforeEach
     final void setUp() throws  IOException, SQLException {
@@ -37,6 +42,18 @@ class AppTest {
         runScript("truncate.sql");
         runScript("seed-test-db.sql");
     }
+
+    @BeforeAll
+    static void beforeAll() throws IOException {
+        mockServer = new MockWebServer();
+        mockServer.start();
+    }
+
+    @AfterAll
+    static void afterAll() {
+        mockServer.close();
+    }
+
 
     private static void runScript(String fileName) throws IOException, SQLException {
         var inputStream = AppTest.class.getClassLoader().getResourceAsStream(fileName);
@@ -160,6 +177,20 @@ class AppTest {
                     assertThat(response.body().string()).contains("Стажировка и помощь в трудоустройстве.");
                 }
         );
+    }
+
+    @Test
+    void testUrlCheck() {
+
+        var baseUrl = mockServer.url("/").toString();
+
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/", "url=" + baseUrl);
+            client.post("/urls/1/checks");
+            var pageResponse = client.get("/urls/1");
+            assertThat(pageResponse.code()).isEqualTo(200);
+            assertThat(pageResponse.body().string()).contains("Хекслет — онлайн-школа программирования и IT-курсы");
+        });
     }
 
 }
