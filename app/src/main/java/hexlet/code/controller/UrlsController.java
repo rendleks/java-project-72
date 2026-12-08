@@ -1,5 +1,6 @@
 package hexlet.code.controller;
 
+import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
@@ -11,6 +12,8 @@ import hexlet.code.model.Url;
 import hexlet.code.repository.UrlRepository;
 
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,23 +31,44 @@ public class UrlsController {
 
     public static void index(Context ctx) throws SQLException {
         var urls = UrlRepository.getEntities();
-        var ulrsChecks = UrlCheckRepository.getEntities();
+        var urlsChecks = UrlCheckRepository.getEntities();
 
-        var result = new HashMap<Long, Map<String, String>>();
+        var result = new HashMap<Long, UrlCheck>();
 
-        for (var url: urls) {
-            var current = ulrsChecks.get(url);
-            var date = current.getCreatedAt();
-            var status = current.getStatusCode();
+        for (var urlID: urlsChecks.keySet()) {
+            var check = urlsChecks.get(urlID);
+            var currentCheck = result.get(urlID);
+            if (currentCheck == null) {
+                result.put(urlID, check);
+            } else {
+                var date1 = parseDate(check.getCreatedAt());
+                var date2 = parseDate(currentCheck.getCreatedAt());
+                if (date1.isAfter(date2)) {
+                    result.put(urlID, check);
+                } else {
+                    result.put(urlID, currentCheck);
+                }
+            }
         }
 
-
+        if (!result.isEmpty()) {
+            System.out.println(result.values());
+            result.values().forEach(url -> {
+                System.out.println(url.getTitle() + " " + url.getCreatedAt());
+            });
+        }
 
         var page = new UrlsPage(urls);
+        page.setChecks(result);
         String flash = ctx.consumeSessionAttribute("flash");
         page.setFlash(flash);
         ctx.status(200);
         ctx.render("urls/index.jte", Map.of("page", page));
+    }
+
+    private static LocalDateTime parseDate(String date) {
+        var formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        return  LocalDateTime.parse(date, formatter);
     }
     
     public static void create(Context ctx) {

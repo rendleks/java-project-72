@@ -23,8 +23,13 @@
                         @for(var url: page.getUrls())
                             <td class="px-4 py-2 text-left">${url.getId()}</td>
                             <td class="px-4 py-2 text-left"><a href="/urls/${url.getId()}">${url.getName()}</a></td>
-                            <td class="px-4 py-2 text-left"></td>
-                            <td class="px-4 py-2 text-left"></td>
+                            @if(page.getChecks().get(url.getId()) == null)
+                                <td class="px-4 py-2 text-left"></td>
+                                <td class="px-4 py-2 text-left"></td>
+                            @else
+                                <td class="px-4 py-2 text-left">${page.getChecks().get(url.getId()).getCreatedAt()}</td>
+                                <td class="px-4 py-2 text-left">${page.getChecks().get(url.getId()).getStatusCode()}</td>
+                            @endif
                         </tr>
                         @endfor
                     </tbody>
