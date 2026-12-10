@@ -1,9 +1,18 @@
-FROM gradle:9.3.0-jdk21
+FROM eclipse-temurin:27-jdk AS build
 
 WORKDIR /app
 
-COPY /app .
+# Wrapper и описание сборки идут отдельным слоем, чтобы зависимости
+# кешировались, пока build.gradle.kts не меняется.
+COPY gradlew settings.gradle.kts build.gradle.kts gradle.lockfile ./
+COPY gradle ./gradle
+RUN ./gradlew --no-daemon dependencies > /dev/null
 
-RUN ["./gradlew", "clean", "build"]
+COPY src ./src
+RUN ./gradlew --no-daemon installDist -x test
 
-CMD ["./gradlew", "run"]
+FROM eclipse-temurin:27-jre
+
+WORKDIR /app
+
+EXPOSE 3000
