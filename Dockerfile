@@ -9,7 +9,7 @@ COPY gradlew .
 
 RUN ./gradlew --no-daemon dependencies
 
-COPY app/src app/src
+COPY src src
 
 RUN ./gradlew --no-daemon build
 
