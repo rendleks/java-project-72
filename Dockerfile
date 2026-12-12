@@ -1,18 +1,19 @@
-FROM eclipse-temurin:27-jdk AS build
+FROM eclipse-temurin:27-jdk
 
 WORKDIR /app
 
-# Wrapper и описание сборки идут отдельным слоем, чтобы зависимости
-# кешировались, пока build.gradle.kts не меняется.
-COPY gradlew settings.gradle.kts build.gradle.kts gradle.lockfile ./
-COPY gradle ./gradle
-RUN ./gradlew --no-daemon dependencies > /dev/null
+COPY gradle gradle
+COPY build.gradle.kts .
+COPY settings.gradle.kts .
+COPY gradlew .
 
-COPY src ./src
-RUN ./gradlew --no-daemon installDist -x test
+RUN ./gradlew --no-daemon dependencies
 
-FROM eclipse-temurin:27-jre
+COPY src src
 
-WORKDIR /app
+RUN ./gradlew --no-daemon build
 
-EXPOSE 3000
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0 -XX:InitialRAMPercentage=50.0"
+EXPOSE 7070
+
+CMD ["java", "-jar", "build/libs/HexletJavalin-1.0-SNAPSHOT-all.jar"]
