@@ -16,4 +16,4 @@ RUN ./gradlew --no-daemon build
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0 -XX:InitialRAMPercentage=50.0"
 EXPOSE 7070
 
-CMD ["java", "-jar", "build/libs/HexletJavalin-1.0-SNAPSHOT-all.jar"]
+CMD ["java", "-jar", "build/libs/app-1.0-SNAPSHOT-all.jar"]
