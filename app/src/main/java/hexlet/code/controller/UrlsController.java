@@ -79,10 +79,11 @@ public class UrlsController {
             URL url = uri.toURL();
             var urlName = url.getProtocol() + "://" + url.getHost();
 
-            if (!UrlRepository.find(urlName).isEmpty()) {
-                var page = new BasePage();
-                page.setFlash("Страница уже существует");
-                ctx.render("index.jte", Map.of("page", page));
+            var foundUrl = UrlRepository.find(urlName);
+
+            if (foundUrl.isPresent()) {
+                ctx.sessionAttribute("flash", "Страница уже существует");
+                ctx.redirect("/urls/" + foundUrl.get().getId());
                 return;
             }
 

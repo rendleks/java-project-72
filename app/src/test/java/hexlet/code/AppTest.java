@@ -108,11 +108,12 @@ class AppTest {
     void testUrlExists() {
         JavalinTest.test(
                 app,
+                FOLLOW_REDIRECTS,
                 (server, client) -> {
                     var requestBody = "url=https://ru.hexlet.io";
                     var response = client.post("/urls", requestBody);
                     assertThat(response.code()).isEqualTo(200);
-                    assertThat(response.body().string()).contains("Страница уже существует");
+                    assertThat(response.body().string()).contains("https://ru.hexlet.io");
                 }
         );
     }
