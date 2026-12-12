@@ -7,6 +7,10 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/java
 Как это должно работать: https://files.hexlet.app/a/f9wlja
 
+## Демонстрация проекта
+
+[https://java-project-72-zoc8.onrender.com/](https://java-project-72-zoc8.onrender.com/)
+
 ## Стек
 
 - Java
