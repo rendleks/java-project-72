@@ -18,6 +18,7 @@ repositories {
 }
 
 dependencies {
+    implementation("org.postgresql:postgresql:42.7.4")
     implementation(platform("com.konghq:unirest-java-bom:4.5.1"))
     implementation("com.konghq:unirest-java-core")
     implementation("org.jsoup:jsoup:1.24.1")
