@@ -34,28 +34,19 @@ public class UrlsController {
         var urlsChecks = UrlCheckRepository.getEntities();
 
         var result = new HashMap<Long, UrlCheck>();
+        for (var url : urlsChecks) {
+            var urlId = url.getUrlId();
+            var current = result.get(urlId);
 
-        for (var urlID: urlsChecks.keySet()) {
-            var check = urlsChecks.get(urlID);
-            var currentCheck = result.get(urlID);
-            if (currentCheck == null) {
-                result.put(urlID, check);
+            if (current == null) {
+                result.put(urlId, url);
             } else {
-                var date1 = parseDate(check.getCreatedAt());
-                var date2 = parseDate(currentCheck.getCreatedAt());
-                if (date1.isAfter(date2)) {
-                    result.put(urlID, check);
-                } else {
-                    result.put(urlID, currentCheck);
+                var dateCurrent = parseDate(current.getCreatedAt());
+                var dateUrl = parseDate(url.getCreatedAt());
+                if (dateUrl.isAfter(dateCurrent)) {
+                    result.put(urlId, url);
                 }
             }
-        }
-
-        if (!result.isEmpty()) {
-            System.out.println(result.values());
-            result.values().forEach(url -> {
-                System.out.println(url.getTitle() + " " + url.getCreatedAt());
-            });
         }
 
         var page = new UrlsPage(urls);

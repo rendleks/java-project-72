@@ -70,12 +70,12 @@ public class UrlCheckRepository extends BaseRepository {
 
     }
 
-    public static Map<Long, UrlCheck> getEntities() throws SQLException {
+    public static List<UrlCheck> getEntities() throws SQLException {
         var sql = "SELECT * FROM url_checks";
         try (var conn = dataSource.getConnection();
              var stmt = conn.prepareStatement(sql)) {
             var resultSet = stmt.executeQuery();
-            var result = new HashMap<Long, UrlCheck>();
+            var result = new ArrayList<UrlCheck>();
             while (resultSet.next()) {
                 var id = resultSet.getLong("id");
                 var urlId = resultSet.getLong("url_id");
@@ -89,7 +89,7 @@ public class UrlCheckRepository extends BaseRepository {
                 url.setCreatedAt(createdAt);
                 url.setId(id);
                 url.setUrlId(urlId);
-                result.put(urlId, url);
+                result.add(url);
             }
             return result;
         }
