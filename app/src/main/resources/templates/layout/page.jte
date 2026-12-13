@@ -16,7 +16,9 @@
     <header class="w-full bg-[#1e222b] text-gray-300 font-sans px-6 py-4 flex items-center border-b border-gray-800">
         <div class="max-w-7xl w-full mx-auto flex items-center gap-8">
             <div class="text-white font-medium text-base tracking-wide whitespace-nowrap cursor-pointer">
-                Анализатор страниц
+                <a href="/" class="hover:text-white transition-colors duration-200">
+                    Анализатор страниц
+                </a>
             </div>
             <nav class="flex items-center gap-6 text-sm text-gray-400">
                 <a href="/" class="hover:text-white transition-colors duration-200">
