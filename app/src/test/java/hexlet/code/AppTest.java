@@ -2,6 +2,7 @@ package hexlet.code;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import hexlet.code.controller.UrlsController;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
 import io.javalin.Javalin;
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 
@@ -202,6 +204,14 @@ class AppTest {
             assertThat(pageResponse.code()).isEqualTo(200);
             assertThat(pageResponse.body().string()).contains("Произошла ошибка при проверке");
         });
+    }
+
+    @Test
+    void testParseValidDate() {
+        String input = "13/12/2026 15:30";
+        LocalDateTime expected = LocalDateTime.of(2026, 12, 13, 15, 30);
+        LocalDateTime actual = UrlsController.parseDate(input);
+        assertThat(expected).isEqualTo(actual);
     }
 
 }

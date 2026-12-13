@@ -66,7 +66,7 @@ public class UrlsController {
         ctx.render("urls/index.jte", Map.of("page", page));
     }
 
-    private static LocalDateTime parseDate(String date) {
+    public static LocalDateTime parseDate(String date) {
         var formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
         return  LocalDateTime.parse(date, formatter);
     }
