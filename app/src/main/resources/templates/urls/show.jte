@@ -38,28 +38,28 @@
         </form>
 
         <div class="overflow-x-auto">
-            <table class="w-full border-collapse border border-gray-200 text-left text-sm text-gray-800">
+            <table data-test="checks" class="w-full border-collapse border border-gray-200 text-left text-sm text-gray-800">
                 <thead>
-                <tr>
-                    <th class="border border-gray-200 px-3 py-3 font-bold w-16 align-bottom">
-                        ID
-                    </th>
-                    <th class="border border-gray-200 px-3 py-3 font-bold w-24 align-bottom leading-tight">
-                        Код<br>ответа
-                    </th>
-                    <th class="border border-gray-200 px-3 py-3 font-bold w-32 align-bottom">
-                        h1
-                    </th>
-                    <th class="border border-gray-200 px-3 py-3 font-bold w-40 align-bottom">
-                        title
-                    </th>
-                    <th class="border border-gray-200 px-3 py-3 font-bold align-bottom">
-                        description
-                    </th>
-                    <th class="border border-gray-200 px-3 py-3 font-bold w-44 align-bottom">
-                        Дата проверки
-                    </th>
-                </tr>
+                    <tr>
+                        <th class="border border-gray-200 px-3 py-3 font-bold w-16 align-bottom">
+                            ID
+                        </th>
+                        <th class="border border-gray-200 px-3 py-3 font-bold w-24 align-bottom leading-tight">
+                            Код<br>ответа
+                        </th>
+                        <th class="border border-gray-200 px-3 py-3 font-bold w-32 align-bottom">
+                            h1
+                        </th>
+                        <th class="border border-gray-200 px-3 py-3 font-bold w-40 align-bottom">
+                            title
+                        </th>
+                        <th class="border border-gray-200 px-3 py-3 font-bold align-bottom">
+                            description
+                        </th>
+                        <th class="border border-gray-200 px-3 py-3 font-bold w-44 align-bottom">
+                            Дата проверки
+                        </th>
+                    </tr>
                 </thead>
                 <tbody>
                 @for(var check: page.getChecks())
