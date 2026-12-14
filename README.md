@@ -27,8 +27,10 @@ cd java-project-72
 
 ## Использование
 
+```bash
 make install
 make start
+```
 
 Open in browser: http://localhost:7070
 
