@@ -27,7 +27,10 @@ cd java-project-72
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+make install
+make start
+
+Open in browser: http://localhost:7070
 
 ---
 
