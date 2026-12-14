@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import hexlet.code.controller.UrlsController;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
+import hexlet.code.repository.UrlRepository;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import io.javalin.testtools.TestConfig;
@@ -17,10 +18,12 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 
 import hexlet.code.repository.BaseRepository;
+import lombok.ToString;
 import mockwebserver3.MockResponse;
 import mockwebserver3.MockWebServer;
 import mockwebserver3.RecordedRequest;
@@ -212,6 +215,38 @@ class AppTest {
         LocalDateTime expected = LocalDateTime.of(2026, 12, 13, 15, 30);
         LocalDateTime actual = Utils.parseDate(input);
         assertThat(expected).isEqualTo(actual);
+    }
+
+    @Test
+    void testLastRecordDateAfter() throws  SQLException {
+        var check = new UrlCheck(
+                200,
+                "Хекслет — онлайн-школа программирования и IT-курсы",
+                "Онлайн-школа программирования Хекслет",
+                "Онлайн-школа программирования. 4500+ выпускников, 80% находят работу. "
+                        + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA. Стажировка и помощь в трудоустройстве."
+        );
+        check.setUrlId(1L);
+        UrlCheckRepository.save(check);
+        var urlsChecks = UrlCheckRepository.getEntities();
+        var result = new HashMap<Long, UrlCheck>();
+        for (var url : urlsChecks) {
+            var urlId = url.getUrlId();
+            var current = result.get(urlId);
+            if (current == null) {
+                result.put(urlId, url);
+            } else {
+                var dateCurrent = Utils.parseDate(current.getCreatedAt());
+                var dateUrl = Utils.parseDate(url.getCreatedAt());
+                if (dateUrl.isAfter(dateCurrent)) {
+                    result.put(urlId, url);
+                }
+            }
+            assertThat(result.get(1L).getUrlId()).isEqualTo(1L);
+            assertThat(result.get(1L).getId()).isEqualTo(2L);
+            assertThat(result.get(1L).getTitle()).isEqualTo("Хекслет — онлайн-школа программирования и IT-курсы");
+        }
+
     }
 
 }
