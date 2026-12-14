@@ -19,9 +19,9 @@ public class UrlCheck {
             String description
     ) {
         this.statusCode = statusCode;
-        this.title = title.length() <= 200 ? title : "...";
-        this.h1 = h1.length() <= 200 ? h1 : "...";
-        this.description = description.length() <= 200 ? description : "...";
+        this.title = title;
+        this.h1 = h1;
+        this.description = description;
     }
 
     public void setId(Long id) {
