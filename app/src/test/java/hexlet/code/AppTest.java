@@ -18,6 +18,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.stream.Collectors;
 
@@ -228,25 +229,13 @@ class AppTest {
         );
         check.setUrlId(1L);
         UrlCheckRepository.save(check);
-        var urlsChecks = UrlCheckRepository.getEntities();
-        var result = new HashMap<Long, UrlCheck>();
-        for (var url : urlsChecks) {
-            var urlId = url.getUrlId();
-            var current = result.get(urlId);
-            if (current == null) {
-                result.put(urlId, url);
-            } else {
-                var dateCurrent = Utils.parseDate(current.getCreatedAt());
-                var dateUrl = Utils.parseDate(url.getCreatedAt());
-                if (dateUrl.isAfter(dateCurrent)) {
-                    result.put(urlId, url);
-                }
-            }
-            assertThat(result.get(1L).getUrlId()).isEqualTo(1L);
-            assertThat(result.get(1L).getId()).isEqualTo(2L);
-            assertThat(result.get(1L).getTitle()).isEqualTo("Хекслет — онлайн-школа программирования и IT-курсы");
-        }
-
+        JavalinTest.test(app, (server, client) -> {
+            var response = client.get("/urls");
+            assertThat(response.code()).isEqualTo(200);
+            assertThat(response.body().string()).contains("https://ru.hexlet.io");
+            assertThat(response.body().string()).contains("2");
+            assertThat(response.body().string()).contains(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        });
     }
 
 }
