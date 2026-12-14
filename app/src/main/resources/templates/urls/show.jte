@@ -68,7 +68,7 @@
                       <td class="border border-gray-200 px-3 py-2.5">${check.getStatusCode()}</td>
                       <td class="border border-gray-200 px-3 py-2.5">${check.getH1().length() > 200 ? check.getH1().substring(0, 200) + "..." : check.getH1()}</td>
                       <td class="border border-gray-200 px-3 py-2.5">${check.getTitle().length() > 200 ? check.getTitle().substring(0, 200) + "..." : check.getTitle()}</td>
-                      <td class="border border-gray-200 px-3 py-2.5">${check.getDescription().length() > 200 ? check.getDescription().substring(0, 200) + "..." : check.getTitle()}</td>
+                      <td class="border border-gray-200 px-3 py-2.5">${check.getDescription().length() > 200 ? check.getDescription().substring(0, 200) + "..." : check.getDescription()}</td>
                       <td class="border border-gray-200 px-3 py-2.5">${check.getCreatedAt()}</td>
                 </tr>
                 @endfor
