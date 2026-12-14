@@ -28,6 +28,9 @@ public class UrlCheckController {
             var body = response.getBody();
             var doc = Jsoup.parse(body, urlName);
             var status = response.getStatus();
+            if (status >= 400) {
+                throw new Exception("Статус: " + status);
+            }
             var title = doc.title();
             var h1 = doc.select("h1").text();
             String description = null;
@@ -37,7 +40,6 @@ public class UrlCheckController {
                     description = meta.attr("content");
                 }
             }
-
             UrlCheck check = new UrlCheck(status, title, h1, description);
             check.setUrlId(url.getId());
             UrlCheckRepository.save(check);
