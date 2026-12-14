@@ -1,5 +1,6 @@
 package hexlet.code.controller;
 
+import hexlet.code.Utils;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
 import io.javalin.http.Context;
@@ -41,8 +42,8 @@ public class UrlsController {
             if (current == null) {
                 result.put(urlId, url);
             } else {
-                var dateCurrent = parseDate(current.getCreatedAt());
-                var dateUrl = parseDate(url.getCreatedAt());
+                var dateCurrent = Utils.parseDate(current.getCreatedAt());
+                var dateUrl = Utils.parseDate(url.getCreatedAt());
                 if (dateUrl.isAfter(dateCurrent)) {
                     result.put(urlId, url);
                 }
@@ -55,11 +56,6 @@ public class UrlsController {
         page.setFlash(flash);
         ctx.status(200);
         ctx.render("urls/index.jte", Map.of("page", page));
-    }
-
-    public static LocalDateTime parseDate(String date) {
-        var formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-        return  LocalDateTime.parse(date, formatter);
     }
     
     public static void create(Context ctx) {

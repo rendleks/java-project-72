@@ -210,7 +210,7 @@ class AppTest {
     void testParseValidDate() {
         String input = "13/12/2026 15:30";
         LocalDateTime expected = LocalDateTime.of(2026, 12, 13, 15, 30);
-        LocalDateTime actual = UrlsController.parseDate(input);
+        LocalDateTime actual = Utils.parseDate(input);
         assertThat(expected).isEqualTo(actual);
     }
 

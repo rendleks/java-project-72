@@ -45,7 +45,7 @@ public class UrlCheckRepository extends BaseRepository {
     }
 
     public static Optional<List<UrlCheck>> findAll(Long url_id) throws SQLException {
-        var sql = "SELECT * FROM url_checks WHERE url_id = ?";
+        var sql = "SELECT * FROM url_checks WHERE url_id = ? ORDER BY id DESC";
         try (var conn = dataSource.getConnection();
             var stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, url_id);
@@ -71,7 +71,7 @@ public class UrlCheckRepository extends BaseRepository {
     }
 
     public static List<UrlCheck> getEntities() throws SQLException {
-        var sql = "SELECT * FROM url_checks";
+        var sql = "SELECT * FROM url_checks ORDER BY id DESC";
         try (var conn = dataSource.getConnection();
              var stmt = conn.prepareStatement(sql)) {
             var resultSet = stmt.executeQuery();
