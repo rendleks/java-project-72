@@ -50,6 +50,10 @@ sonar {
   }
 }
 
+tasks.named("sonar") {
+    dependsOn(tasks.jacocoTestReport)
+}
+
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
     reports {
