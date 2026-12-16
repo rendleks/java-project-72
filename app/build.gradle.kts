@@ -1,6 +1,7 @@
 plugins {
     application
     jacoco
+    checkstyle
     alias(libs.plugins.lombok)
     alias(libs.plugins.shadow)
     alias(libs.plugins.sonarqube)

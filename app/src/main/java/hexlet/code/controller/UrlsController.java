@@ -13,8 +13,6 @@ import hexlet.code.model.Url;
 import hexlet.code.repository.UrlRepository;
 
 import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -57,7 +55,7 @@ public class UrlsController {
         ctx.status(200);
         ctx.render("urls/index.jte", Map.of("page", page));
     }
-    
+
     public static void create(Context ctx) {
         var name = ctx.formParam("url");
 

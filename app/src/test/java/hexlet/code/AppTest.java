@@ -2,10 +2,8 @@ package hexlet.code;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import hexlet.code.controller.UrlsController;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
-import hexlet.code.repository.UrlRepository;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import io.javalin.testtools.TestConfig;
@@ -19,17 +17,15 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.stream.Collectors;
 
 
 import hexlet.code.repository.BaseRepository;
-import lombok.ToString;
-import mockwebserver3.MockResponse;
 import mockwebserver3.MockWebServer;
-import mockwebserver3.RecordedRequest;
-import okhttp3.HttpUrl;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 
 class AppTest {
 
@@ -225,7 +221,8 @@ class AppTest {
                 "Хекслет — онлайн-школа программирования и IT-курсы",
                 "Онлайн-школа программирования Хекслет",
                 "Онлайн-школа программирования. 4500+ выпускников, 80% находят работу. "
-                        + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA. Стажировка и помощь в трудоустройстве."
+                        + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
+                        +  " Стажировка и помощь в трудоустройстве."
         );
         check.setUrlId(1L);
         UrlCheckRepository.save(check);
@@ -234,7 +231,9 @@ class AppTest {
             assertThat(response.code()).isEqualTo(200);
             assertThat(response.body().string()).contains("https://ru.hexlet.io");
             assertThat(response.body().string()).contains("2");
-            assertThat(response.body().string()).contains(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+            assertThat(response.body().string()).contains(
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            );
         });
     }
 
