@@ -57,11 +57,9 @@ public class UrlsController {
     }
 
     public static void create(Context ctx) {
-        var name = ctx.formParam("url");
-
+        var inputUrl = ctx.formParam("url");
         try {
-            URI uri = URI.create(name);
-            URL url = uri.toURL();
+            URL url = new URI(inputUrl).toURL();
             var urlName = url.getProtocol() + "://" + url.getHost();
 
             var foundUrl = UrlRepository.find(urlName);
@@ -94,9 +92,8 @@ public class UrlsController {
         var page = new UrlPage(url);
         var checks = UrlCheckRepository.findAll(id);
 
-        if (checks.isPresent()) {
-            page.setChecks(checks.get());
-        }
+        page.setChecks(checks);
+
         String flash = ctx.consumeSessionAttribute("flash");
         page.setFlash(flash);
         ctx.render("urls/show.jte", Map.of("page", page));

@@ -9,7 +9,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
-import java.util.Optional;
 
 public class UrlCheckRepository extends BaseRepository {
     public static void save(UrlCheck url) throws SQLException {
@@ -46,7 +45,7 @@ public class UrlCheckRepository extends BaseRepository {
         }
     }
 
-    public static Optional<List<UrlCheck>> findAll(Long urlId) throws SQLException {
+    public static List<UrlCheck> findAll(Long urlId) throws SQLException {
         var sql = "SELECT * FROM url_checks WHERE url_id = ? ORDER BY id DESC";
         try (var conn = dataSource.getConnection();
             var stmt = conn.prepareStatement(sql)) {
@@ -67,7 +66,7 @@ public class UrlCheckRepository extends BaseRepository {
                 urlCheck.setUrlId(urlId);
                 result.add(urlCheck);
             }
-            return Optional.of(result);
+            return result;
         }
 
     }
