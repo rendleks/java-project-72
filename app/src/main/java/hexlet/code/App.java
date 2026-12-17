@@ -25,8 +25,6 @@ import gg.jte.resolve.ResourceCodeResolver;
 import io.javalin.rendering.template.JavalinJte;
 
 import hexlet.code.repository.BaseRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Slf4j
 public class App {
