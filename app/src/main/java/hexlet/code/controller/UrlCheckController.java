@@ -2,15 +2,12 @@ package hexlet.code.controller;
 
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
+import hexlet.code.repository.UrlRepository;
+import hexlet.code.utils.Parser;
 import io.javalin.http.Context;
 
-import kong.unirest.core.HttpResponse;
-import kong.unirest.core.Unirest;
-
-import hexlet.code.repository.UrlRepository;
-import org.jsoup.Jsoup;
-
 import java.sql.SQLException;
+import java.util.HashMap;
 
 
 public class UrlCheckController {
@@ -21,26 +18,16 @@ public class UrlCheckController {
         var url = UrlRepository.find(id).get();
         var urlName = url.getName();
 
+        Parser parseUrl = new Parser(urlName);
+        var result = new HashMap<String, String>();
         try {
-            HttpResponse<String> response = Unirest.get(urlName)
-                    .header("Content-Type", "text/html; charset=utf-8")
-                    .asString();
-            var body = response.getBody();
-            var doc = Jsoup.parse(body, urlName);
-            var status = response.getStatus();
-            if (status >= 400) {
-                throw new Exception("Статус: " + status);
-            }
-            var title = doc.title();
-            var h1 = doc.select("h1").text();
-            String description = null;
-            var metaTags = doc.select("meta");
-            for (var meta: metaTags) {
-                if (meta.attr("name").equals("description")) {
-                    description = meta.attr("content");
-                }
-            }
-            UrlCheck check = new UrlCheck(status, title, h1, description);
+            result.putAll(parseUrl.parse());
+            UrlCheck check = new UrlCheck(
+                    Integer.valueOf(result.get("status")),
+                    result.get("title"),
+                    result.get("h1"),
+                    result.get("description")
+            );
             check.setUrlId(url.getId());
             UrlCheckRepository.save(check);
             ctx.sessionAttribute("flash", "Страница успешно проверена");

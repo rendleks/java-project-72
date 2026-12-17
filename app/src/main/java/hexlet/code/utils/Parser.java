@@ -14,19 +14,20 @@ public class Parser {
         this.name = name;
     }
 
-    public Map<String, String> parse(String urlName) throws Exception {
-        HttpResponse<String> response = Unirest.get(urlName)
+    public Map<String, String> parse() throws Exception {
+        HttpResponse<String> response = Unirest.get(name)
                 .header("Content-Type", "text/html; charset=utf-8")
                 .asString();
         var body = response.getBody();
-        var doc = Jsoup.parse(body, urlName);
+        var doc = Jsoup.parse(body, name);
         var status = response.getStatus();
         if (status >= 400) {
             throw new Exception("Статус: " + status);
         }
         var title = doc.title();
         var h1 = doc.select("h1").text();
-        var description = doc.select("meta[name=description]").text();
+        var metaDescription = doc.selectFirst("meta[name=description]");
+        var description = metaDescription == null ? "" : metaDescription.attr("content");
 
         return Map.of(
                 "title", title,
