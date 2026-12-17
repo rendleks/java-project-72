@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
+import hexlet.code.utils.UtilsDateFormat;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import io.javalin.testtools.TestConfig;
@@ -210,7 +211,7 @@ class AppTest {
     void testParseValidDate() {
         String input = "13/12/2026 15:30";
         LocalDateTime expected = LocalDateTime.of(2026, 12, 13, 15, 30);
-        LocalDateTime actual = Utils.parseDate(input);
+        LocalDateTime actual = UtilsDateFormat.parseDate(input);
         assertThat(expected).isEqualTo(actual);
     }
 

@@ -31,8 +31,6 @@ import org.slf4j.LoggerFactory;
 @Slf4j
 public class App {
 
-    private static final Logger LOG = LoggerFactory.getLogger(App.class);
-
     private static final Path TEMLATES_PATH = Path.of("src", "main", "resources", "templates");
     private static final Path STATIC_PATH = Path.of("src", "main", "resources", "static");
     private static final Path JTE_CLASSES_PATH = Path.of("jte-classes");
@@ -90,7 +88,6 @@ public class App {
 
         var sql = readResourceFile("schema.sql");
 
-        LOG.info(sql);
         try (var connection = dataSource.getConnection();
                 var statement = connection.createStatement()) {
             statement.execute(sql);

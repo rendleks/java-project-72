@@ -1,6 +1,6 @@
 package hexlet.code.controller;
 
-import hexlet.code.Utils;
+import hexlet.code.utils.UtilsDateFormat;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
 import io.javalin.http.Context;
@@ -40,8 +40,8 @@ public class UrlsController {
             if (current == null) {
                 result.put(urlId, url);
             } else {
-                var dateCurrent = Utils.parseDate(current.getCreatedAt());
-                var dateUrl = Utils.parseDate(url.getCreatedAt());
+                var dateCurrent = UtilsDateFormat.parseDate(current.getCreatedAt());
+                var dateUrl = UtilsDateFormat.parseDate(url.getCreatedAt());
                 if (dateUrl.isAfter(dateCurrent)) {
                     result.put(urlId, url);
                 }
