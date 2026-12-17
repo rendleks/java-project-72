@@ -192,6 +192,17 @@ class AppTest {
             var pageResponse = client.get("/urls/1");
             assertThat(pageResponse.code()).isEqualTo(200);
             assertThat(pageResponse.body().string()).contains("Хекслет — онлайн-школа программирования и IT-курсы");
+            var checks = UrlCheckRepository.getEntities();
+            var lastCheck = checks.get(checks.size() - 1);
+            assertThat(lastCheck.getUrlId()).isEqualTo(1L);
+            assertThat(lastCheck.getStatusCode()).isEqualTo(200);
+            assertThat(lastCheck.getTitle()).isEqualTo("Хекслет — онлайн-школа программирования и IT-курсы");
+            assertThat(lastCheck.getDescription()).isEqualTo(
+                    "Онлайн-школа программирования."
+                    + " 4500+ выпускников, 80% находят работу. "
+                    + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
+                    + " Стажировка и помощь в трудоустройстве."
+            );
         });
     }
 
