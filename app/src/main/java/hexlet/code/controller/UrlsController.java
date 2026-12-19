@@ -56,30 +56,32 @@ public class UrlsController {
         ctx.render("urls/index.jte", Map.of("page", page));
     }
 
-    public static void create(Context ctx) {
+    public static void create(Context ctx) throws SQLException {
         var inputUrl = ctx.formParam("url");
+        URL url = null;
         try {
-            URL url = new URI(inputUrl).toURL();
-            var urlName = url.getProtocol() + "://" + url.getHost();
-
-            var foundUrl = UrlRepository.find(urlName);
-
-            if (foundUrl.isPresent()) {
-                ctx.sessionAttribute("flash", "Страница уже существует");
-                ctx.redirect("/urls/" + foundUrl.get().getId());
-                return;
-            }
-
-            var urlSave = new Url(urlName);
-            UrlRepository.save(urlSave);
-            ctx.sessionAttribute("flash", "Страница успешно добавлена");
-            ctx.redirect("/urls/" + urlSave.getId());
+            url = new URI(inputUrl).toURL();
         } catch (Exception e) {
             var page = new BasePage();
             page.setFlash("Некорректный URL");
             ctx.status(422);
             ctx.render("index.jte", Map.of("page", page));
+            return;
         }
+
+        var urlName = url.getProtocol() + "://" + url.getHost();
+        var foundUrl = UrlRepository.find(urlName);
+
+        if (foundUrl.isPresent()) {
+            ctx.sessionAttribute("flash", "Страница уже существует");
+            ctx.redirect("/urls/" + foundUrl.get().getId());
+            return;
+        }
+
+        var urlSave = new Url(urlName);
+        UrlRepository.save(urlSave);
+        ctx.sessionAttribute("flash", "Страница успешно добавлена");
+        ctx.redirect("/urls/" + urlSave.getId());
     }
 
     public static void show(Context ctx) throws SQLException {
