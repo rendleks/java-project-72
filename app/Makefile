@@ -1,6 +1,3 @@
-
-
-# проверка готовит приложение к тестам
 setup: build-css
 	./gradlew installDist
 
