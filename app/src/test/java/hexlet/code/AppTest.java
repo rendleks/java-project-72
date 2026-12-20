@@ -3,30 +3,26 @@ package hexlet.code;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import hexlet.code.model.UrlCheck;
+import hexlet.code.repository.BaseRepository;
 import hexlet.code.repository.UrlCheckRepository;
 import hexlet.code.utils.UtilsDateFormat;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import io.javalin.testtools.TestConfig;
-
-import java.net.http.HttpClient;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
-
-
-import hexlet.code.repository.BaseRepository;
 import mockwebserver3.MockWebServer;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class AppTest {
 
@@ -40,7 +36,7 @@ class AppTest {
     private static MockWebServer mockServer;
 
     @BeforeEach
-    final void setUp() throws  IOException, SQLException {
+    final void setUp() throws IOException, SQLException {
         app = App.getApp();
         runScript("truncate.sql");
         runScript("seed-test-db.sql");
@@ -57,7 +53,6 @@ class AppTest {
         mockServer.close();
     }
 
-
     private static void runScript(String fileName) throws IOException, SQLException {
         var inputStream = AppTest.class.getClassLoader().getResourceAsStream(fileName);
         String sql;
@@ -66,7 +61,7 @@ class AppTest {
             sql = reader.lines().collect(Collectors.joining("\n"));
         }
         try (var connection = BaseRepository.dataSource.getConnection();
-             var statement = connection.createStatement()) {
+                var statement = connection.createStatement()) {
             statement.execute(sql);
         }
     }
@@ -79,8 +74,7 @@ class AppTest {
                     var response = client.get("/");
                     assertThat(response.code()).isEqualTo(200);
                     assertThat(response.body().string()).contains("Анализатор страниц");
-                }
-        );
+                });
     }
 
     @Test
@@ -90,8 +84,7 @@ class AppTest {
                 (server, client) -> {
                     var response = client.get("/urls");
                     assertThat(response.code()).isEqualTo(200);
-                }
-        );
+                });
     }
 
     @Test
@@ -117,12 +110,11 @@ class AppTest {
                     var response = client.post("/urls", requestBody);
                     assertThat(response.code()).isEqualTo(200);
                     assertThat(response.body().string()).contains("https://ru.hexlet.io");
-                }
-        );
+                });
     }
 
     @Test
-    void  testInvalidUrl() {
+    void testInvalidUrl() {
         JavalinTest.test(
                 app,
                 (server, client) -> {
@@ -130,8 +122,7 @@ class AppTest {
                     var response = client.post("/urls", requestBody);
                     assertThat(response.code()).isEqualTo(422);
                     assertThat(response.body().string()).contains("Некорректный URL");
-                }
-        );
+                });
     }
 
     @Test
@@ -142,8 +133,7 @@ class AppTest {
                     var response = client.get("/urls/1");
                     assertThat(response.code()).isEqualTo(200);
                     assertThat(response.body().string()).contains("https://ru.hexlet.io");
-                }
-        );
+                });
     }
 
     @Test
@@ -153,8 +143,7 @@ class AppTest {
                 (server, client) -> {
                     var response = client.get("/urls/9999999");
                     assertThat(response.code()).isEqualTo(404);
-                }
-        );
+                });
     }
 
     @Test
@@ -168,54 +157,61 @@ class AppTest {
         JavalinTest.test(
                 app,
                 (server, client) -> {
-                    var check = new UrlCheck(
-                            200,
-                            "Хекслет — онлайн-школа программирования и IT-курсы",
-                            "Онлайн-школа программирования.",
-                            "Стажировка и помощь в трудоустройстве."
-                    );
+                    var check =
+                            new UrlCheck(
+                                    200,
+                                    "Хекслет — онлайн-школа программирования и IT-курсы",
+                                    "Онлайн-школа программирования.",
+                                    "Стажировка и помощь в трудоустройстве.");
                     check.setUrlId(1L);
                     UrlCheckRepository.save(check);
                     var response = client.get("/urls/1");
                     assertThat(response.code()).isEqualTo(200);
-                    assertThat(response.body().string()).contains("Стажировка и помощь в трудоустройстве.");
-                }
-        );
+                    assertThat(response.body().string())
+                            .contains("Стажировка и помощь в трудоустройстве.");
+                });
     }
 
     @Test
     void testUrlCheck() {
         var baseUrl = mockServer.url("/").toString();
-        JavalinTest.test(app, (server, client) -> {
-            client.post("/", "url=" + baseUrl);
-            client.post("/urls/1/checks");
-            var pageResponse = client.get("/urls/1");
-            assertThat(pageResponse.code()).isEqualTo(200);
-            assertThat(pageResponse.body().string()).contains("Хекслет — онлайн-школа программирования и IT-курсы");
-            var checks = UrlCheckRepository.getEntities();
-            var lastCheck = checks.get(checks.size() - 1);
-            assertThat(lastCheck.getUrlId()).isEqualTo(1L);
-            assertThat(lastCheck.getStatusCode()).isEqualTo(200);
-            assertThat(lastCheck.getTitle()).isEqualTo("Хекслет — онлайн-школа программирования и IT-курсы");
-            assertThat(lastCheck.getDescription()).isEqualTo(
-                    "Онлайн-школа программирования."
-                    + " 4500+ выпускников, 80% находят работу. "
-                    + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
-                    + " Стажировка и помощь в трудоустройстве."
-            );
-        });
+        JavalinTest.test(
+                app,
+                (server, client) -> {
+                    client.post("/", "url=" + baseUrl);
+                    client.post("/urls/1/checks");
+                    var pageResponse = client.get("/urls/1");
+                    assertThat(pageResponse.code()).isEqualTo(200);
+                    assertThat(pageResponse.body().string())
+                            .contains("Хекслет — онлайн-школа программирования и IT-курсы");
+                    var checks = UrlCheckRepository.getEntities();
+                    var lastCheck = checks.get(checks.size() - 1);
+                    assertThat(lastCheck.getUrlId()).isEqualTo(1L);
+                    assertThat(lastCheck.getStatusCode()).isEqualTo(200);
+                    assertThat(lastCheck.getTitle())
+                            .isEqualTo("Хекслет — онлайн-школа программирования и IT-курсы");
+                    assertThat(lastCheck.getDescription())
+                            .isEqualTo(
+                                    "Онлайн-школа программирования."
+                                            + " 4500+ выпускников, 80% находят работу. "
+                                            + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
+                                            + " Стажировка и помощь в трудоустройстве.");
+                });
     }
 
     @Test
     void testUrlCheckError() {
         var baseUrl = mockServer.url("/").toString();
-        JavalinTest.test(app, (server, client) -> {
-            client.post("/", "url=" + baseUrl);
-            client.post("/urls/2/checks");
-            var pageResponse = client.get("/urls/2");
-            assertThat(pageResponse.code()).isEqualTo(200);
-            assertThat(pageResponse.body().string()).contains("Произошла ошибка при проверке");
-        });
+        JavalinTest.test(
+                app,
+                (server, client) -> {
+                    client.post("/", "url=" + baseUrl);
+                    client.post("/urls/2/checks");
+                    var pageResponse = client.get("/urls/2");
+                    assertThat(pageResponse.code()).isEqualTo(200);
+                    assertThat(pageResponse.body().string())
+                            .contains("Произошла ошибка при проверке");
+                });
     }
 
     @Test
@@ -227,26 +223,28 @@ class AppTest {
     }
 
     @Test
-    void testLastRecordDateAfter() throws  SQLException {
-        var check = new UrlCheck(
-                200,
-                "Хекслет — онлайн-школа программирования и IT-курсы",
-                "Онлайн-школа программирования Хекслет",
-                "Онлайн-школа программирования. 4500+ выпускников, 80% находят работу. "
-                        + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
-                        +  " Стажировка и помощь в трудоустройстве."
-        );
+    void testLastRecordDateAfter() throws SQLException {
+        var check =
+                new UrlCheck(
+                        200,
+                        "Хекслет — онлайн-школа программирования и IT-курсы",
+                        "Онлайн-школа программирования Хекслет",
+                        "Онлайн-школа программирования. 4500+ выпускников, 80% находят работу. "
+                                + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
+                                + " Стажировка и помощь в трудоустройстве.");
         check.setUrlId(1L);
         UrlCheckRepository.save(check);
-        JavalinTest.test(app, (server, client) -> {
-            var response = client.get("/urls");
-            assertThat(response.code()).isEqualTo(200);
-            assertThat(response.body().string()).contains("https://ru.hexlet.io");
-            assertThat(response.body().string()).contains("2");
-            assertThat(response.body().string()).contains(
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-            );
-        });
+        JavalinTest.test(
+                app,
+                (server, client) -> {
+                    var response = client.get("/urls");
+                    assertThat(response.code()).isEqualTo(200);
+                    assertThat(response.body().string()).contains("https://ru.hexlet.io");
+                    assertThat(response.body().string()).contains("2");
+                    assertThat(response.body().string())
+                            .contains(
+                                    LocalDateTime.now()
+                                            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+                });
     }
-
 }

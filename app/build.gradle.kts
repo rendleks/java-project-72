@@ -4,7 +4,7 @@ plugins {
     checkstyle
     alias(libs.plugins.lombok)
     alias(libs.plugins.shadow)
-    alias(libs.plugins.sonarqube)
+    alias(libs.plugins.spotless)
 }
 
 application {
@@ -40,20 +40,6 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-sonar {
-  properties {
-    property("sonar.projectKey", "rendleks_java-project-72")
-    property("sonar.organization", "rendleks")
-
-    val buildDir = project.layout.buildDirectory.get().asFile
-    property("sonar.coverage.jacoco.xmlReportPaths", "$buildDir/reports/jacoco/test/jacocoTestReport.xml")
-  }
-}
-
-tasks.named("sonar") {
-    dependsOn(tasks.jacocoTestReport)
-}
-
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
     reports {
@@ -65,4 +51,43 @@ tasks.jacocoTestReport {
 tasks.test {
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.jacocoTestReport)
+    violationRules {
+        rule {
+            limit {
+                counter = "INSTRUCTION"
+                value = "COVEREDRATIO"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
+    dependsOn(tasks.named("spotlessCheck"))
+}
+
+spotless {
+    java {
+        // don't need to set target, it is inferred from java
+
+        // apply a specific flavor of google-java-format
+        // googleJavaFormat('1.8').aosp().reflowLongStrings().skipJavadocFormatting()
+        // fix formatting of type annotations
+        importOrder()
+        googleJavaFormat().aosp()
+        formatAnnotations()
+        removeUnusedImports()
+        leadingTabsToSpaces(4)
+        endWithNewline()
+        // make sure every file has the following copyright header.
+        // optionally, Spotless can set copyright years by digging
+        // through git history (see "license" section below)
+        // licenseHeader '/* (C)$YEAR */'
+    }
 }

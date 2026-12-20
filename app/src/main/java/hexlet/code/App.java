@@ -1,12 +1,17 @@
 package hexlet.code;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import gg.jte.ContentType;
+import gg.jte.TemplateEngine;
 import gg.jte.resolve.DirectoryCodeResolver;
+import gg.jte.resolve.ResourceCodeResolver;
 import hexlet.code.controller.UrlCheckController;
 import hexlet.code.controller.UrlsController;
+import hexlet.code.repository.BaseRepository;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
-import lombok.extern.slf4j.Slf4j;
-
+import io.javalin.rendering.template.JavalinJte;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -15,16 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.stream.Collectors;
-
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
-
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
-import gg.jte.resolve.ResourceCodeResolver;
-import io.javalin.rendering.template.JavalinJte;
-
-import hexlet.code.repository.BaseRepository;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class App {
@@ -42,7 +38,7 @@ public class App {
     }
 
     private static boolean isProduction() {
-        return  getMode().equals("production");
+        return getMode().equals("production");
     }
 
     public static int getPort() {
@@ -74,10 +70,11 @@ public class App {
     }
 
     private static String getDataBaseUrl() {
-        return System.getenv().getOrDefault("JDBC_DATABASE_URL", "jdbc:h2:mem:project;DB_CLOSE_DELAY=-1;");
+        return System.getenv()
+                .getOrDefault("JDBC_DATABASE_URL", "jdbc:h2:mem:project;DB_CLOSE_DELAY=-1;");
     }
 
-    public static Javalin getApp() throws  IOException, SQLException {
+    public static Javalin getApp() throws IOException, SQLException {
 
         var hikariConfig = new HikariConfig();
         hikariConfig.setJdbcUrl(getDataBaseUrl());
@@ -92,33 +89,30 @@ public class App {
         }
         BaseRepository.dataSource = dataSource;
 
-        return Javalin.create(
-                        config -> {
-                            if (!isProduction()) {
-                                config.bundledPlugins.enableDevLogging();
-                            }
+        return Javalin.create(config -> {
+            if (!isProduction()) {
+                config.bundledPlugins.enableDevLogging();
+            }
 
-                            config.fileRenderer(new JavalinJte(createTemplateEngine()));
+            config.fileRenderer(new JavalinJte(createTemplateEngine()));
 
-                            if (isDevelopment()) {
-                                config.staticFiles.add(STATIC_PATH.toString(), Location.EXTERNAL);
-                            } else {
-                                config.staticFiles.add("/static", Location.CLASSPATH);
-                            }
+            if (isDevelopment()) {
+                config.staticFiles.add(STATIC_PATH.toString(), Location.EXTERNAL);
+            } else {
+                config.staticFiles.add("/static", Location.CLASSPATH);
+            }
 
-                            config.routes.before(
-                                    ctx -> {
-                                        ctx.contentType("text/html; charset=utf-8");
-                                    });
+            config.routes.before(ctx -> {
+                ctx.contentType("text/html; charset=utf-8");
+            });
 
-                            config.routes.get("/", UrlsController::root);
+            config.routes.get("/", UrlsController::root);
 
-                            config.routes.post("/urls", UrlsController::create);
-                            config.routes.get("/urls", UrlsController::index);
-                            config.routes.get("/urls/{id}", UrlsController::show);
+            config.routes.post("/urls", UrlsController::create);
+            config.routes.get("/urls", UrlsController::index);
+            config.routes.get("/urls/{id}", UrlsController::show);
 
-                            config.routes.post("urls/{id}/checks", UrlCheckController::create);
-                        }
-                );
+            config.routes.post("urls/{id}/checks", UrlCheckController::create);
+        });
     }
 }

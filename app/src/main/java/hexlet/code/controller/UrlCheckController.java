@@ -5,10 +5,8 @@ import hexlet.code.repository.UrlCheckRepository;
 import hexlet.code.repository.UrlRepository;
 import hexlet.code.utils.Parser;
 import io.javalin.http.Context;
-
 import java.sql.SQLException;
 import java.util.HashMap;
-
 
 public class UrlCheckController {
 
@@ -22,12 +20,12 @@ public class UrlCheckController {
         var result = new HashMap<String, String>();
         try {
             result.putAll(parseUrl.parse());
-            UrlCheck check = new UrlCheck(
-                    Integer.valueOf(result.get("status")),
-                    result.get("title"),
-                    result.get("h1"),
-                    result.get("description")
-            );
+            UrlCheck check =
+                    new UrlCheck(
+                            Integer.valueOf(result.get("status")),
+                            result.get("title"),
+                            result.get("h1"),
+                            result.get("description"));
             check.setUrlId(url.getId());
             UrlCheckRepository.save(check);
             ctx.sessionAttribute("flash", "Страница успешно проверена");
@@ -37,5 +35,4 @@ public class UrlCheckController {
             ctx.redirect("/urls/" + id);
         }
     }
-
 }

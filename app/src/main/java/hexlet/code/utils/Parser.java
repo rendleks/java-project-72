@@ -1,11 +1,9 @@
 package hexlet.code.utils;
 
+import java.util.Map;
 import kong.unirest.core.HttpResponse;
 import kong.unirest.core.Unirest;
 import org.jsoup.Jsoup;
-
-import java.util.Map;
-
 
 public class Parser {
     private final String name;
@@ -15,9 +13,8 @@ public class Parser {
     }
 
     public Map<String, String> parse() throws Exception {
-        HttpResponse<String> response = Unirest.get(name)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .asString();
+        HttpResponse<String> response =
+                Unirest.get(name).header("Content-Type", "text/html; charset=utf-8").asString();
         var body = response.getBody();
         var doc = Jsoup.parse(body, name);
         var status = response.getStatus();
@@ -33,7 +30,6 @@ public class Parser {
                 "title", title,
                 "status", String.valueOf(status),
                 "h1", h1,
-                "description", description
-        );
+                "description", description);
     }
 }

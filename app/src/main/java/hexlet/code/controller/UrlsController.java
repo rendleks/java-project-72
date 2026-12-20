@@ -1,23 +1,20 @@
 package hexlet.code.controller;
 
-import hexlet.code.utils.UtilsDateFormat;
-import hexlet.code.model.UrlCheck;
-import hexlet.code.repository.UrlCheckRepository;
-import io.javalin.http.Context;
-import io.javalin.http.NotFoundResponse;
-
+import hexlet.code.dto.BasePage;
 import hexlet.code.dto.UrlPage;
 import hexlet.code.dto.UrlsPage;
-import hexlet.code.dto.BasePage;
 import hexlet.code.model.Url;
+import hexlet.code.model.UrlCheck;
+import hexlet.code.repository.UrlCheckRepository;
 import hexlet.code.repository.UrlRepository;
-
+import hexlet.code.utils.UtilsDateFormat;
+import io.javalin.http.Context;
+import io.javalin.http.NotFoundResponse;
+import java.net.URI;
+import java.net.URL;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
-
-import java.net.URI;
-import java.net.URL;
 
 public class UrlsController {
     public static void root(Context ctx) {
@@ -26,7 +23,6 @@ public class UrlsController {
         page.setFlash(flash);
         ctx.render("index.jte", Map.of("page", page));
     }
-
 
     public static void index(Context ctx) throws SQLException {
         var urls = UrlRepository.getEntities();
@@ -87,10 +83,10 @@ public class UrlsController {
     public static void show(Context ctx) throws SQLException {
         var id = ctx.pathParamAsClass("id", Long.class).get();
 
-        var url = UrlRepository.find(id)
-                .orElseThrow(
-                        () -> new NotFoundResponse(
-                                "Entity with id = " + id + " not found"));
+        var url =
+                UrlRepository.find(id)
+                        .orElseThrow(() ->
+                                new NotFoundResponse("Entity with id = " + id + " not found"));
         var page = new UrlPage(url);
         var checks = UrlCheckRepository.findAll(id);
 

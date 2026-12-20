@@ -12,12 +12,7 @@ public class UrlCheck {
     private Long urlId;
     private LocalDateTime createdAt;
 
-    public UrlCheck(
-            int statusCode,
-            String title,
-            String h1,
-            String description
-    ) {
+    public UrlCheck(int statusCode, String title, String h1, String description) {
         this.statusCode = statusCode;
         this.title = title;
         this.h1 = h1;
@@ -41,9 +36,8 @@ public class UrlCheck {
     }
 
     public Long getUrlId() {
-        return  urlId;
+        return urlId;
     }
-
 
     public String getTitle() {
         return title;

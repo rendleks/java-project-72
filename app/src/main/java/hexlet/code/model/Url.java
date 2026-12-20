@@ -16,7 +16,6 @@ public final class Url {
         return name;
     }
 
-
     public String getCreatedAt() {
         return createdAt.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
     }
@@ -32,5 +31,4 @@ public final class Url {
     public Long getId() {
         return id;
     }
-
 }

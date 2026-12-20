@@ -13,6 +13,7 @@ javalin = "7.2.3"
 unirest = "3.14.5"
 junitBom = "5.10.0"
 assertj = "3.25.1"
+spotless-plugin = "8.12.0"
 
 [libraries]
 # База данных и пул соединений
@@ -39,6 +40,7 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 assertj-core = { group = "org.assertj", name = "assertj-core", version.ref = "assertj" }
 
 [plugins]
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless-plugin" }
 lombok = { id = "io.freefair.lombok", version.ref = "lombok" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }

@@ -1,27 +1,27 @@
 package hexlet.code.repository;
 
-
 import hexlet.code.model.UrlCheck;
-
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 public class UrlCheckRepository extends BaseRepository {
     public static void save(UrlCheck url) throws SQLException {
-        var sql = "INSERT INTO url_checks ("
-                + "status_code, "
-                + "title, "
-                + "h1, "
-                + "description, "
-                + "url_id, "
-                + "created_at)"
-                + " VALUES (?, ?, ?, ?, ?, ?)";
+        var sql =
+                "INSERT INTO url_checks ("
+                        + "status_code, "
+                        + "title, "
+                        + "h1, "
+                        + "description, "
+                        + "url_id, "
+                        + "created_at)"
+                        + " VALUES (?, ?, ?, ?, ?, ?)";
         try (var conn = dataSource.getConnection();
-             var preparedStatement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                var preparedStatement =
+                        conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             var createdAt = LocalDateTime.now();
             var statusCode = url.getStatusCode();
             var title = url.getTitle();
@@ -48,7 +48,7 @@ public class UrlCheckRepository extends BaseRepository {
     public static List<UrlCheck> findAll(Long urlId) throws SQLException {
         var sql = "SELECT * FROM url_checks WHERE url_id = ? ORDER BY id DESC";
         try (var conn = dataSource.getConnection();
-            var stmt = conn.prepareStatement(sql)) {
+                var stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, urlId);
             var resultSet = stmt.executeQuery();
             var result = new ArrayList<UrlCheck>();
@@ -68,13 +68,12 @@ public class UrlCheckRepository extends BaseRepository {
             }
             return result;
         }
-
     }
 
     public static List<UrlCheck> getEntities() throws SQLException {
         var sql = "SELECT * FROM url_checks ORDER BY id DESC";
         try (var conn = dataSource.getConnection();
-             var stmt = conn.prepareStatement(sql)) {
+                var stmt = conn.prepareStatement(sql)) {
             var resultSet = stmt.executeQuery();
             var result = new ArrayList<UrlCheck>();
             while (resultSet.next()) {

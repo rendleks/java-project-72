@@ -1,11 +1,10 @@
 package hexlet.code.dto;
 
+import hexlet.code.model.Url;
+import hexlet.code.model.UrlCheck;
 import java.util.List;
 import java.util.Map;
-
-import hexlet.code.model.UrlCheck;
 import lombok.Getter;
-import hexlet.code.model.Url;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
@@ -13,6 +12,5 @@ import lombok.Setter;
 @Getter
 public class UrlsPage extends BasePage {
     private final List<Url> urls;
-    @Setter
-    private Map<Long, UrlCheck> checks;
+    @Setter private Map<Long, UrlCheck> checks;
 }
