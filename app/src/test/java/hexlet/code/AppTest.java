@@ -24,7 +24,23 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+
 class AppTest {
+
+    private static Path getFixturePath(String fileName) {
+        return Paths.get("src", "test", "resources", "fixtures", fileName)
+                .toAbsolutePath()
+                .normalize();
+    }
+
+    private static String readFixture(String fileName) throws Exception {
+        var path = getFixturePath(fileName);
+        return Files.readString(path).trim();
+    }
 
     private static final TestConfig FOLLOW_REDIRECTS =
             new TestConfig(
@@ -224,6 +240,14 @@ class AppTest {
 
     @Test
     void testLastRecordDateAfter() throws SQLException {
+
+//        try (var testData = readFixture("testDataHexlet.json")) {
+//
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+
+
         var check =
                 new UrlCheck(
                         200,
