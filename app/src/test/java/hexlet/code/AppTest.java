@@ -2,6 +2,7 @@ package hexlet.code;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import hexlet.code.dto.BasePage;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.BaseRepository;
 import hexlet.code.repository.UrlCheckRepository;
@@ -13,11 +14,14 @@ import io.javalin.testtools.TestConfig;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.URL;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import mockwebserver3.MockResponse;
@@ -243,27 +247,13 @@ class AppTest {
     @Test
     void testLastRecordDateAfter() throws IOException {
 
-//        try (var testData = readFixture("testDataHexlet.json")) {
-//
-//        } catch (Exception e) {
-//            throw new RuntimeException(e);
-//        }
-
-
-//        var check =
-//                new UrlCheck(
-//                        200,
-//                        "Хекслет — онлайн-школа программирования и IT-курсы",
-//                        "Онлайн-школа программирования Хекслет",
-//                        "Онлайн-школа программирования. 4500+ выпускников, 80% находят работу. "
-//                                + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
-//                                + " Стажировка и помощь в трудоустройстве.");
-//        check.setUrlId(1L);
-//        UrlCheckRepository.save(check);
-
         String html = readFixture("hexlet.html");
             mockServer.enqueue(new MockResponse.Builder()
                     .body(html)
+                    .build()
+            );
+            mockServer.enqueue(new MockResponse.Builder()
+                    .body("ok")
                     .build()
             );
 
@@ -271,20 +261,29 @@ class AppTest {
 
         JavalinTest.test(
                 app,
-//                FOLLOW_REDIRECTS,
+                FOLLOW_REDIRECTS,
                 (server, client) -> {
                     var addUrl = client.post("/urls", "url=" + baseUrl);
-                    assertThat(addUrl.code()).isEqualTo(302);
-                    var urlId = UrlRepository.find(baseUrl);
-                    System.out.println("Полученный url: " + urlId);
+                    assertThat(addUrl.code()).isEqualTo(200);
+                    URL url;
+                    try {
+                        url = new URI(baseUrl).toURL();
+                    } catch (Exception e) {
+                        throw new Exception("Не удалось распарсить url");
+                    }
+                    var port = url.getPort() == -1 ? "" : ":" + url.getPort();
+                    var urlName = url.getProtocol() + "://" + url.getHost() + port;
+                    var foundUrl = UrlRepository.find(urlName);
+                    var urlId = foundUrl.get().getId();
                     var checkUrl = client.post("/urls/" + urlId + "/checks");
-                    var response = client.get("/urls/" + urlId);
-                    assertThat(response.body().string()).contains(baseUrl);
-//                    assertThat(checkUrl.body().string()).contains("2");
-//                    assertThat(checkUrl.body().string())
-//                            .contains(
-//                                    LocalDateTime.now()
-//                                            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+                    assertThat(checkUrl.code()).isEqualTo(200);
+                    assertThat(checkUrl.body().string()).contains(urlName);
+                    assertThat(checkUrl.body().string()).contains("Онлайн-школа программирования Хекслет");
+                    assertThat(checkUrl.body().string()).contains("Хекслет — онлайн-школа программирования и IT-курсы&gt;ffsdfs");
+                    assertThat(checkUrl.body().string())
+                            .contains(
+                                    LocalDateTime.now()
+                                            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
                 });
     }
 }

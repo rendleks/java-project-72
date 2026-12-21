@@ -65,7 +65,8 @@ public class UrlsController {
             return;
         }
 
-        var urlName = url.getProtocol() + "://" + url.getHost();
+        var port = url.getPort() == -1 ? "" : ":" + url.getPort();
+        var urlName = url.getProtocol() + "://" + url.getHost() + port;
         var foundUrl = UrlRepository.find(urlName);
 
         if (foundUrl.isPresent()) {
