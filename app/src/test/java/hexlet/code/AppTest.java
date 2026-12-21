@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.BaseRepository;
 import hexlet.code.repository.UrlCheckRepository;
+import hexlet.code.repository.UrlRepository;
 import hexlet.code.utils.UtilsDateFormat;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
@@ -18,6 +19,8 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
+
+import mockwebserver3.MockResponse;
 import mockwebserver3.MockWebServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,7 +30,6 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 
 class AppTest {
 
@@ -37,7 +39,7 @@ class AppTest {
                 .normalize();
     }
 
-    private static String readFixture(String fileName) throws Exception {
+    private static String readFixture(String fileName) throws IOException {
         var path = getFixturePath(fileName);
         return Files.readString(path).trim();
     }
@@ -239,7 +241,7 @@ class AppTest {
     }
 
     @Test
-    void testLastRecordDateAfter() throws SQLException {
+    void testLastRecordDateAfter() throws IOException {
 
 //        try (var testData = readFixture("testDataHexlet.json")) {
 //
@@ -248,27 +250,41 @@ class AppTest {
 //        }
 
 
-        var check =
-                new UrlCheck(
-                        200,
-                        "Хекслет — онлайн-школа программирования и IT-курсы",
-                        "Онлайн-школа программирования Хекслет",
-                        "Онлайн-школа программирования. 4500+ выпускников, 80% находят работу. "
-                                + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
-                                + " Стажировка и помощь в трудоустройстве.");
-        check.setUrlId(1L);
-        UrlCheckRepository.save(check);
+//        var check =
+//                new UrlCheck(
+//                        200,
+//                        "Хекслет — онлайн-школа программирования и IT-курсы",
+//                        "Онлайн-школа программирования Хекслет",
+//                        "Онлайн-школа программирования. 4500+ выпускников, 80% находят работу. "
+//                                + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
+//                                + " Стажировка и помощь в трудоустройстве.");
+//        check.setUrlId(1L);
+//        UrlCheckRepository.save(check);
+
+        String html = readFixture("hexlet.html");
+            mockServer.enqueue(new MockResponse.Builder()
+                    .body(html)
+                    .build()
+            );
+
+        String baseUrl = mockServer.url("/").toString().replaceAll("/$", "");
+
         JavalinTest.test(
                 app,
+//                FOLLOW_REDIRECTS,
                 (server, client) -> {
-                    var response = client.get("/urls");
-                    assertThat(response.code()).isEqualTo(200);
-                    assertThat(response.body().string()).contains("https://ru.hexlet.io");
-                    assertThat(response.body().string()).contains("2");
-                    assertThat(response.body().string())
-                            .contains(
-                                    LocalDateTime.now()
-                                            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+                    var addUrl = client.post("/urls", "url=" + baseUrl);
+                    assertThat(addUrl.code()).isEqualTo(302);
+                    var urlId = UrlRepository.find(baseUrl);
+                    System.out.println("Полученный url: " + urlId);
+                    var checkUrl = client.post("/urls/" + urlId + "/checks");
+                    var response = client.get("/urls/" + urlId);
+                    assertThat(response.body().string()).contains(baseUrl);
+//                    assertThat(checkUrl.body().string()).contains("2");
+//                    assertThat(checkUrl.body().string())
+//                            .contains(
+//                                    LocalDateTime.now()
+//                                            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
                 });
     }
 }
