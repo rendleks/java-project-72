@@ -3,6 +3,7 @@ package hexlet.code;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import hexlet.code.dto.BasePage;
+import hexlet.code.model.Url;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.BaseRepository;
 import hexlet.code.repository.UrlCheckRepository;
@@ -223,16 +224,15 @@ class AppTest {
 
     @Test
     void testUrlCheckError() {
-        var baseUrl = mockServer.url("/").toString();
         JavalinTest.test(
                 app,
+                FOLLOW_REDIRECTS,
                 (server, client) -> {
-                    client.post("/", "url=" + baseUrl);
-                    client.post("/urls/2/checks");
-                    var pageResponse = client.get("/urls/2");
-                    assertThat(pageResponse.code()).isEqualTo(200);
-                    assertThat(pageResponse.body().string())
-                            .contains("Произошла ошибка при проверке");
+                    String wrongUrl = "http://wrong.code";
+                    UrlRepository.save(new Url(wrongUrl));
+                    var urlId = UrlRepository.find(wrongUrl).orElseThrow().getId();
+                    var checkUrl = client.post("/urls/" + urlId + "/checks");
+                    assertThat(checkUrl.body().string()).contains("Произошла ошибка при проверке");
                 });
     }
 
@@ -246,7 +246,6 @@ class AppTest {
 
     @Test
     void testLastRecordDateAfter() throws IOException {
-
         String html = readFixture("hexlet.html");
             mockServer.enqueue(new MockResponse.Builder()
                     .body(html)
@@ -265,19 +264,10 @@ class AppTest {
                 (server, client) -> {
                     var addUrl = client.post("/urls", "url=" + baseUrl);
                     assertThat(addUrl.code()).isEqualTo(200);
-                    URL url;
-                    try {
-                        url = new URI(baseUrl).toURL();
-                    } catch (Exception e) {
-                        throw new Exception("Не удалось распарсить url");
-                    }
-                    var port = url.getPort() == -1 ? "" : ":" + url.getPort();
-                    var urlName = url.getProtocol() + "://" + url.getHost() + port;
-                    var foundUrl = UrlRepository.find(urlName);
-                    var urlId = foundUrl.get().getId();
+                    var urlId = UrlRepository.find(baseUrl).orElseThrow().getId();
                     var checkUrl = client.post("/urls/" + urlId + "/checks");
                     assertThat(checkUrl.code()).isEqualTo(200);
-                    assertThat(checkUrl.body().string()).contains(urlName);
+                    assertThat(checkUrl.body().string()).contains(baseUrl);
                     assertThat(checkUrl.body().string()).contains("Онлайн-школа программирования Хекслет");
                     assertThat(checkUrl.body().string()).contains("Хекслет — онлайн-школа программирования и IT-курсы&gt;ffsdfs");
                     assertThat(checkUrl.body().string())
