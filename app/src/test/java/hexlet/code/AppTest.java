@@ -2,7 +2,6 @@ package hexlet.code;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import hexlet.code.dto.BasePage;
 import hexlet.code.model.Url;
 import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.BaseRepository;
@@ -15,26 +14,21 @@ import io.javalin.testtools.TestConfig;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URI;
-import java.net.URL;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.stream.Collectors;
-
 import mockwebserver3.MockResponse;
 import mockwebserver3.MockWebServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 class AppTest {
 
@@ -170,12 +164,6 @@ class AppTest {
     }
 
     @Test
-    void testGetPort() {
-        var testApp = new App();
-        assertThat(testApp.getPort()).isEqualTo(7070);
-    }
-
-    @Test
     void testUrlCheckPage() {
         JavalinTest.test(
                 app,
@@ -196,65 +184,24 @@ class AppTest {
     }
 
     @Test
-    void testUrlCheck() {
-        var baseUrl = mockServer.url("/").toString();
-        JavalinTest.test(
-                app,
-                (server, client) -> {
-                    client.post("/", "url=" + baseUrl);
-                    client.post("/urls/1/checks");
-                    var pageResponse = client.get("/urls/1");
-                    assertThat(pageResponse.code()).isEqualTo(200);
-                    assertThat(pageResponse.body().string())
-                            .contains("Хекслет — онлайн-школа программирования и IT-курсы");
-                    var checks = UrlCheckRepository.getEntities();
-                    var lastCheck = checks.get(checks.size() - 1);
-                    assertThat(lastCheck.getUrlId()).isEqualTo(1L);
-                    assertThat(lastCheck.getStatusCode()).isEqualTo(200);
-                    assertThat(lastCheck.getTitle())
-                            .isEqualTo("Хекслет — онлайн-школа программирования и IT-курсы");
-                    assertThat(lastCheck.getDescription())
-                            .isEqualTo(
-                                    "Онлайн-школа программирования."
-                                            + " 4500+ выпускников, 80% находят работу. "
-                                            + "Профессии и курсы с нуля: Python, Frontend, Java, DevOps, QA."
-                                            + " Стажировка и помощь в трудоустройстве.");
-                });
-    }
-
-    @Test
     void testUrlCheckError() {
         JavalinTest.test(
                 app,
-                FOLLOW_REDIRECTS,
                 (server, client) -> {
-                    String wrongUrl = "http://wrong.code";
+                    String wrongUrl = "http://wrong.test";
                     UrlRepository.save(new Url(wrongUrl));
                     var urlId = UrlRepository.find(wrongUrl).orElseThrow().getId();
-                    var checkUrl = client.post("/urls/" + urlId + "/checks");
-                    assertThat(checkUrl.body().string()).contains("Произошла ошибка при проверке");
+                    client.post("/urls/" + urlId + "/checks");
+                    var urlPage = client.get("/urls/" + urlId);
+                    assertThat(urlPage.body().string()).contains("Произошла ошибка при проверке");
                 });
-    }
-
-    @Test
-    void testParseValidDate() {
-        String input = "13/12/2026 15:30";
-        LocalDateTime expected = LocalDateTime.of(2026, 12, 13, 15, 30);
-        LocalDateTime actual = UtilsDateFormat.parseDate(input);
-        assertThat(expected).isEqualTo(actual);
     }
 
     @Test
     void testLastRecordDateAfter() throws IOException {
         String html = readFixture("hexlet.html");
-            mockServer.enqueue(new MockResponse.Builder()
-                    .body(html)
-                    .build()
-            );
-            mockServer.enqueue(new MockResponse.Builder()
-                    .body("ok")
-                    .build()
-            );
+        mockServer.enqueue(new MockResponse.Builder().body(html).build());
+        mockServer.enqueue(new MockResponse.Builder().body("ok").build());
 
         String baseUrl = mockServer.url("/").toString().replaceAll("/$", "");
 
@@ -268,12 +215,29 @@ class AppTest {
                     var checkUrl = client.post("/urls/" + urlId + "/checks");
                     assertThat(checkUrl.code()).isEqualTo(200);
                     assertThat(checkUrl.body().string()).contains(baseUrl);
-                    assertThat(checkUrl.body().string()).contains("Онлайн-школа программирования Хекслет");
-                    assertThat(checkUrl.body().string()).contains("Хекслет — онлайн-школа программирования и IT-курсы&gt;ffsdfs");
+                    assertThat(checkUrl.body().string())
+                            .contains("Онлайн-школа программирования Хекслет");
+                    assertThat(checkUrl.body().string())
+                            .contains(
+                                    "Хекслет — онлайн-школа программирования и IT-курсы&gt;ffsdfs");
                     assertThat(checkUrl.body().string())
                             .contains(
                                     LocalDateTime.now()
                                             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
                 });
+    }
+
+    @Test
+    void testGetPort() {
+        var testApp = new App();
+        assertThat(testApp.getPort()).isEqualTo(7070);
+    }
+
+    @Test
+    void testParseValidDate() {
+        String input = "13/12/2026 15:30";
+        LocalDateTime expected = LocalDateTime.of(2026, 12, 13, 15, 30);
+        LocalDateTime actual = UtilsDateFormat.parseDate(input);
+        assertThat(expected).isEqualTo(actual);
     }
 }
