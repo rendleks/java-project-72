@@ -147,7 +147,8 @@ class AppTest {
         JavalinTest.test(
                 app,
                 (server, client) -> {
-                    var response = client.get("/urls/1");
+                    var urlId = UrlRepository.find("https://ru.hexlet.io").orElseThrow().getId();
+                    var response = client.get("/urls/" + urlId);
                     assertThat(response.code()).isEqualTo(200);
                     assertThat(response.body().string()).contains("https://ru.hexlet.io");
                 });
@@ -168,15 +169,16 @@ class AppTest {
         JavalinTest.test(
                 app,
                 (server, client) -> {
+                    var urlId = UrlRepository.find("https://ru.hexlet.io").orElseThrow().getId();
                     var check =
                             new UrlCheck(
                                     200,
                                     "Хекслет — онлайн-школа программирования и IT-курсы",
                                     "Онлайн-школа программирования.",
                                     "Стажировка и помощь в трудоустройстве.");
-                    check.setUrlId(1L);
+                    check.setUrlId(urlId);
                     UrlCheckRepository.save(check);
-                    var response = client.get("/urls/1");
+                    var response = client.get("/urls/" + urlId);
                     assertThat(response.code()).isEqualTo(200);
                     assertThat(response.body().string())
                             .contains("Стажировка и помощь в трудоустройстве.");
@@ -201,7 +203,6 @@ class AppTest {
     void testLastRecordDateAfter() throws IOException {
         String html = readFixture("hexlet.html");
         mockServer.enqueue(new MockResponse.Builder().body(html).build());
-        mockServer.enqueue(new MockResponse.Builder().body("ok").build());
 
         String baseUrl = mockServer.url("/").toString().replaceAll("/$", "");
 
