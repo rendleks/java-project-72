@@ -3,7 +3,6 @@ package hexlet.code;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import hexlet.code.model.Url;
-import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.BaseRepository;
 import hexlet.code.repository.UrlCheckRepository;
 import hexlet.code.repository.UrlRepository;
@@ -110,10 +109,15 @@ class AppTest {
                 app,
                 FOLLOW_REDIRECTS,
                 (server, client) -> {
-                    var requestBody = "url=https://www.example.com";
-                    var response = client.post("/urls", requestBody);
+                    var url = "https://www.example.com";
+                    var response = client.post("/urls", "url=" + url);
                     assertThat(response.code()).isEqualTo(200);
-                    assertThat(response.body().string()).contains("https://www.example.com");
+                    assertThat(response.body().string()).contains(url);
+                    var createdUrl = UrlRepository.find(url).orElseThrow();
+                    assertThat(createdUrl.getName()).isEqualTo(url);
+                    var request = client.get("/urls/" + createdUrl.getId());
+                    assertThat(request.code()).isEqualTo(200);
+                    assertThat(request.body().string()).contains(url);
                 });
     }
 
@@ -121,12 +125,21 @@ class AppTest {
     void testUrlExists() {
         JavalinTest.test(
                 app,
-                FOLLOW_REDIRECTS,
                 (server, client) -> {
-                    var requestBody = "url=https://ru.hexlet.io";
-                    var response = client.post("/urls", requestBody);
-                    assertThat(response.code()).isEqualTo(200);
-                    assertThat(response.body().string()).contains("https://ru.hexlet.io");
+                    var url = "https://exists.test";
+                    client.post("/urls", "url=" + url);
+                    client.post("/urls", "url=" + url);
+                    var doubleCheck =
+                            UrlRepository.getEntities().stream()
+                                    .filter(row -> row.getName().contains(url))
+                                    .count();
+                    assertThat(doubleCheck).isEqualTo(1);
+                    var createdUrl = UrlRepository.find(url).orElseThrow();
+                    assertThat(createdUrl.getName()).isEqualTo(url);
+                    assertThat(createdUrl.getName()).isEqualTo(url);
+                    var request = client.get("/urls/" + createdUrl.getId());
+                    assertThat(request.code()).isEqualTo(200);
+                    assertThat(request.body().string()).contains("Страница уже существует");
                 });
     }
 
@@ -165,23 +178,25 @@ class AppTest {
     }
 
     @Test
-    void testUrlCheckPage() {
+    void testUrlCheckPage() throws IOException {
+        String html = readFixture("test.html");
+        mockServer.enqueue(new MockResponse.Builder().body(html).build());
+
+        String baseUrl = mockServer.url("/").toString().replaceAll("/$", "");
         JavalinTest.test(
                 app,
                 (server, client) -> {
-                    var urlId = UrlRepository.find("https://ru.hexlet.io").orElseThrow().getId();
-                    var check =
-                            new UrlCheck(
-                                    200,
-                                    "Хекслет — онлайн-школа программирования и IT-курсы",
-                                    "Онлайн-школа программирования.",
-                                    "Стажировка и помощь в трудоустройстве.");
-                    check.setUrlId(urlId);
-                    UrlCheckRepository.save(check);
-                    var response = client.get("/urls/" + urlId);
-                    assertThat(response.code()).isEqualTo(200);
-                    assertThat(response.body().string())
-                            .contains("Стажировка и помощь в трудоустройстве.");
+                    var addUrl = client.post("/urls", "url=" + baseUrl);
+                    assertThat(addUrl.code()).isEqualTo(302);
+                    var urlId = UrlRepository.find(baseUrl).orElseThrow().getId();
+                    var checkUrl = client.post("/urls/" + urlId + "/checks");
+                    assertThat(checkUrl.code()).isEqualTo(302);
+                    var check = UrlCheckRepository.findAll(urlId).getLast();
+                    assertThat(check.getStatusCode()).isEqualTo(200);
+                    assertThat(check.getTitle()).isEqualTo("Тестовый заголовок страницы");
+                    assertThat(check.getDescription())
+                            .isEqualTo("Тестовое описание страницы для проверки парсера.");
+                    assertThat(check.getH1()).isEqualTo("Главный заголовок H1");
                 });
     }
 
@@ -215,13 +230,13 @@ class AppTest {
                     var urlId = UrlRepository.find(baseUrl).orElseThrow().getId();
                     var checkUrl = client.post("/urls/" + urlId + "/checks");
                     assertThat(checkUrl.code()).isEqualTo(200);
-                    assertThat(checkUrl.body().string()).contains(baseUrl);
-                    assertThat(checkUrl.body().string())
-                            .contains("Онлайн-школа программирования Хекслет");
-                    assertThat(checkUrl.body().string())
+                    String body = checkUrl.body().string();
+                    assertThat(body).contains(baseUrl);
+                    assertThat(body).contains("Онлайн-школа программирования Хекслет");
+                    assertThat(body)
                             .contains(
                                     "Хекслет — онлайн-школа программирования и IT-курсы&gt;ffsdfs");
-                    assertThat(checkUrl.body().string())
+                    assertThat(body)
                             .contains(
                                     LocalDateTime.now()
                                             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
