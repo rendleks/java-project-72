@@ -9,6 +9,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
